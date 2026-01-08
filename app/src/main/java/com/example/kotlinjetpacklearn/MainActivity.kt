@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -21,79 +23,29 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.kotlinjetpacklearn.coreComponents.NetworkStateHandler
-import com.example.kotlinjetpacklearn.coreComponents.NetworkStateListener
+import com.example.kotlinjetpacklearn.navigation.BottomNavigationBar
+import com.example.kotlinjetpacklearn.navigation.NavGrap
 
-class MainActivity : ComponentActivity(), NetworkStateListener by NetworkStateHandler() {
+
+// ... imports
+
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
 
-            NavHost(
-                navController = navController,
-                startDestination = "first"
-            ) {
+            Scaffold(
+                bottomBar = { BottomNavigationBar(navController = navController) }
+            ) { paddingValues -> // paddingValues is calculated here
 
-                composable("first") {
-                    FirstScreen(navController)
-                }
-
-                composable(
-                    route = "second/{userName}",
-                    arguments = listOf(
-                        navArgument("userName") {
-                            type = NavType.StringType
-                        }
-                    )
-                ) { backStackEntry ->
-
-                    SecondScreen(
-                        navController = navController,
-                        userName = backStackEntry.arguments?.getString("userName")
-                    )
-                }
+                // FIX: Apply the padding to the NavGrap
+                NavGrap(
+                    navController = navController,
+                    modifier = Modifier.padding(paddingValues)
+                )
             }
-        }
-
-    }
-}
-
-@Composable
-fun FirstScreen(navController: NavController){
-    Column()  {
-
-        Text(text = "This is first screen")
-        var enteredText by remember{
-            mutableStateOf("")
-        }
-
-        TextField(
-            value = enteredText,
-            onValueChange = { enteredText = it },
-            modifier = Modifier.fillMaxWidth()
-
-        )
-        Button(
-            onClick = {
-             navController.navigate("second/$enteredText")
-            }
-        ) {
-            Text("Go to 2nd Screen")
-        }
-    }
-}
-@Composable
-fun SecondScreen(navController: NavController, userName: String?){
-    Column()  {
-        Text(" This Is Second Screen $userName")
-        Button(
-            onClick = {
-                navController.navigate("first")
-            }
-        ) {
-            Text("Go to 1st Screen")
         }
     }
 }
